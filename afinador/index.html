@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>Afinador do Rockstar</title>
+<meta name="claude:search" content="Afinador de bateria em português para um kit Tama Rockstar. Um medidor analógico de ponteiro mostra a nota de cada batida e a distância do alvo, por microfone ao vivo ou gravação. Mede cada parafuso das duas peles, diz quanto girar, toca o som do alvo, confere a nota do tambor e sugere notas por estilo, com variações de rock. Visual de tambor visto de cima sobre vermelho laqueado. Drum tuner, Tune-Bot.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Afinador"><meta name="theme-color" content="#a3122a"><meta name="robots" content="noindex">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#170b0e);--ink:light-dark(#23090f,#f8ecee);--mut:light-dark(#6d4c54,#c9a9b0);--line:light-dark(#e4d3d7,#47262e);--red:light-dark(#a3122a,#6d0f20);--soft:light-dark(#f8e9ec,#281217);--low:#1667c9;--high:#b84a00;--ok:#16794a;--hit:#ffe14d}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.n{font-family:"Barlow Condensed",Impact,sans-serif;line-height:1.05;margin:0}h2{font-size:34px}h3{font-size:22px}p{margin:0;max-width:66ch}
+.band{padding:clamp(24px,4vw,52px) max(5vw,16px)}.in{max-width:1160px;margin:auto;display:grid;gap:18px}
+button,select,input,.btn{font:600 16px Barlow,system-ui,sans-serif;min-height:44px;border-radius:8px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);padding:8px 14px}
+button,.btn{cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-align:center}select,input[type=number]{width:100%}
+:focus-visible,.btn:focus-within{outline:3px solid var(--hit);outline-offset:2px}[hidden]{display:none!important}
+label.f{display:grid;gap:4px;font-size:14px;font-weight:500}.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.mut{color:var(--mut);font-size:15px}
+.vh{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+#top{background:var(--red);color:#fff;padding-top:calc(16px + env(safe-area-inset-top,0px))}#dial{display:block;width:100%;max-width:560px;margin:0 auto 14px;background:linear-gradient(#fff,#eceae6);border-radius:14px;border:5px solid #c9ccd0;box-shadow:0 0 0 1px #0004,0 5px 0 #0003}#dial text{font-family:"Barlow Condensed",Impact,sans-serif;font-weight:700;text-anchor:middle}#ndl{transform-origin:220px 205px;transform-box:view-box;transition:transform .11s ease-out}#lvl{height:8px;border-radius:4px;background:#0004;overflow:hidden}#lvl i{display:block;height:100%;width:0;background:var(--hit)}.ctl{max-width:560px;margin:0 auto 14px}#top .pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}#top h1{font-size:32px}
+#top .head{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:end;justify-content:space-between}#top .head label{flex:0 1 280px}
+#kit{display:grid;grid-template-columns:repeat(auto-fit,minmax(62px,1fr));gap:6px}
+#kit button{flex-direction:column;padding:6px 2px;background:#0000002e;border-color:#ffffff40;color:#fff;font-size:14px;line-height:1.2}#kit .n{font-size:25px}
+#top #kit [aria-pressed=true],#top #seg [aria-pressed=true]{background:#fff;color:#8d0d22;border-color:#fff}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.seg button{background:#0000002e;color:#fff;border-color:#ffffff40;padding:6px 4px;font-size:15px}
+.work{display:grid;gap:20px}@media(min-width:860px){.work{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center}}
+#drum{width:100%;max-width:520px;margin:auto;display:block;touch-action:manipulation}#drum g[role=button]{cursor:pointer}#drum g:focus-visible{outline:none}#drum g:focus-visible circle{stroke:var(--hit);stroke-width:6}
+#drum text{font-family:"Barlow Condensed",Impact,sans-serif;font-weight:700;text-anchor:middle}
+.side{display:grid;gap:12px}.main{background:var(--hit);color:#23090f;border-color:var(--hit);font-size:17px;min-height:52px}
+.side .btn:not(.main),.side button:not(.main){background:transparent;color:#fff;border-color:#ffffff80}.side input[type=number]{width:112px}
+#msg{min-height:24px;font-weight:500}#todo{background:var(--bg);color:var(--ink);border-radius:10px;padding:16px;display:grid;gap:10px}
+#todo ol{margin:0;padding:0;list-style:none;display:grid;gap:4px}#todo li{display:grid;grid-template-columns:3.2em 1fr auto;gap:8px;border-top:1px solid var(--line);padding-top:4px}
+.low{color:light-dark(var(--low),#83b8ff)}.high{color:light-dark(var(--high),#ffa262)}.ok{color:light-dark(var(--ok),#6bd6a0)}
+#todo button{color:var(--ink);border-color:var(--ink)}
+</style>
+<section class="band" id="top"><div class="in">
+<div class="head"><h1>Afinador do Rockstar</h1><label class="f">Estilo<select id="style"></select></label></div>
+<div id="kit" aria-label="Tambores"></div>
+<div class="work"><div><svg id="dial" viewBox="0 0 440 296" role="img" aria-label="Medidor de nota"></svg><div class="side ctl"><button class="main" id="live" hidden>Ligar microfone</button><div id="lvl" hidden><i></i></div><p id="frame" hidden>O Claude bloqueia o microfone ao vivo nesta página. Aqui, meça por gravação. O ao vivo roda na versão instalada no celular ou aberta no Mac.</p><div class="pair"><button id="tone">Ouvir alvo</button><button id="loop" aria-pressed="false">Repetir alvo</button></div></div><svg id="drum" viewBox="0 0 440 440" aria-label="Tambor visto de cima"></svg></div>
+<div class="side">
+<div class="seg" id="seg"></div>
+<p id="how"></p>
+<div id="devrow" hidden><label class="f">Entrada de áudio<select id="dev"></select></label></div>
+<label class="btn main" id="recl">Gravar batidas<input class="vh" type="file" id="rec" accept="video/*" capture="environment"></label>
+<label class="btn">Escolher áudio ou vídeo<input class="vh" type="file" id="file" accept="audio/*,video/*,.m4a,.wav,.mp3"></label>
+<p id="msg" role="status" aria-live="polite"></p>
+<div class="row" id="peaks"></div>
+<div class="row"><input type="number" id="man" inputmode="decimal" step="0.1" min="20" max="600" aria-label="Hz do ponto selecionado" placeholder="Hz"><button id="setman">Anotar</button><button id="undo">Desfazer</button><button id="clear">Limpar pele</button></div>
+<div class="row"><button id="order"></button><button id="auto"></button></div>
+</div></div>
+<div id="todo"></div>
+</div></section>
+
+<style>
+#notes .opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;align-items:end}
+#list{display:grid;gap:0}.dr{display:grid;grid-template-columns:minmax(84px,1.1fr) 146px minmax(0,2fr);gap:12px;align-items:center;border-top:1px solid var(--line);padding:10px 0}
+.dr .n{font-size:30px}.step{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;text-align:center}.step button{padding:0;font-size:22px}
+.lug{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.lug>button{font-weight:500;font-size:14px;flex-direction:column;line-height:1.15;padding:5px 2px}.lug>[data-u],.lug>.warn{grid-column:1/-1}.lug b{font:700 21px "Barlow Condensed",Impact,sans-serif}.lug span{white-space:nowrap}.warn{flex-basis:100%;font-size:14px}
+@media(max-width:560px){.dr{grid-template-columns:1fr 146px}.lug{grid-column:1/-1}}
+.chk{display:flex;gap:10px;align-items:center;min-height:44px}.chk input{width:22px;min-height:22px;flex:none;accent-color:#a3122a}
+</style>
+<section class="band" id="notes"><div class="in"><h2>Notas do kit</h2><p id="desc"></p>
+<div class="opts"><label class="f">Intervalo entre tons<select id="iv"></select></label><label class="f">Sustain<select id="sus"></select></label><label class="f">Altura geral<select id="shift"></select></label></div>
+<label class="chk"><input type="checkbox" id="hi"> Caixa mais aguda que o padrão do estilo, para ghost notes definidas</label>
+<div class="row"><button id="kitplay">Ouvir o kit inteiro</button><span class="mut">Toque em qualquer valor abaixo para ouvir aquele alvo.</span></div><div id="list"></div><p class="mut" id="combo"></p></div></section>
+
+<style>#cfg{background:var(--soft)}#cfg .g{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px 28px}.cr{display:grid;grid-template-columns:1fr 92px 92px 44px;gap:8px;align-items:end}.cr button{padding:0}.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:24px 40px}.two ul{margin:8px 0 0;padding-left:20px}.two li{margin-bottom:6px}</style>
+<section class="band" id="cfg"><div class="in"><h2>Confira os parafusos do seu kit</h2>
+<p>As medidas já são as suas. Falta conferir só o número de parafusos de cada tambor: ele muda a sequência da medição.</p>
+<div class="row" id="pre"></div><div class="g" id="sizes"></div><div class="row"><button id="addt">Adicionar tom</button><button id="reset">Voltar ao padrão</button></div></div></section>
+
+<section class="band"><div class="in two">
+<div><h3>Como medir bem</h3><ul><li>Apoie o tambor numa toalha para calar a pele de baixo.</li><li>Bata de leve a uns 3 cm do aro, em frente a cada parafuso. Espere 1 segundo entre as batidas.</li><li>Na caixa, desligue a esteira.</li><li>Passou do alvo? Solte abaixo dele e suba de novo.</li><li>Iguale as duas peles antes de medir a nota do tambor, com ele suspenso e uma batida no centro.</li></ul></div>
+<div><h3>O que o Rockstar muda</h3><p>Menos do que o tamanho e as peles. O ajuste aqui é de uso: cascos de bétula com basswood, comuns na linha, rendem melhor no meio da tessitura, então o app evita notas extremas em cada diâmetro. O resto vem de você calibrar o tambor com a própria medição.</p></div>
+<div><h3>De onde vêm os números</h3><p>A relação entre nota e parafuso segue o <a href="https://tune-bot.com/tuning-guide/" style="color:inherit">guia do Tune-Bot</a>. As notas por estilo e as frações de volta são pontos de partida do app, não norma: o ouvido decide.</p></div>
+<div><h3>Limite do bumbo</h3><p>No alto-falante do celular, o alvo do bumbo soa pelos harmônicos. Use fone para ouvir o grave. A nota fica perto de 40 Hz, abaixo do que microfone de celular capta direito. No bumbo, confie nos parafusos e ajuste o centro de ouvido, ou use um microfone de bumbo.</p></div>
+</div></section>
+
+<script id="dsp">
+function decimate(x,sr){ // passa-baixa 4a ordem + redução para ~4 kHz
+  let y=Float32Array.from(x);const w=2*Math.PI*800/sr,c=Math.cos(w),s=Math.sin(w);
+  for(const q of[.541,1.307]){const al=s/(2*q),a0=1+al,b0=(1-c)/2/a0,b1=(1-c)/a0,a1=-2*c/a0,a2=(1-al)/a0;let x1=0,x2=0,y1=0,y2=0;
+    for(let i=0;i<y.length;i++){const v=y[i],o=b0*v+b1*x1+b0*x2-a1*y1-a2*y2;x2=x1;x1=v;y2=y1;y1=o;y[i]=o}}
+  const k=Math.max(1,Math.floor(sr/4000)),o=new Float32Array(Math.floor(y.length/k));for(let i=0;i<o.length;i++)o[i]=y[i*k];return{x:o,sr:sr/k}}
+function peaksOf(seg,sr,lo,hi,target){ // espectro denso só na faixa útil
+  const d=decimate(seg,sr),n=d.x.length;if(n<200)return[];let m=0;for(const v of d.x)m+=v/n;
+  const st=.5,N=Math.ceil((hi-lo)/st)+1,mag=new Float32Array(N);
+  for(let j=0;j<N;j++){const w=2*Math.PI*(lo+j*st)/d.sr,c=2*Math.cos(w);let a=0,b=0;
+    for(let i=0;i<n;i++){const h=.5-.5*Math.cos(2*Math.PI*i/(n-1)),t=(d.x[i]-m)*h+c*a-b;b=a;a=t}mag[j]=Math.sqrt(Math.max(0,a*a+b*b-c*a*b))}
+  const out=[];for(let j=1;j<N-1;j++)if(mag[j]>=mag[j-1]&&mag[j]>mag[j+1]){const A=mag[j-1],B=mag[j],C=mag[j+1],p=(A-C)/(2*(A-2*B+C)||1);out.push({f:lo+(j+p)*st,m:B})}
+  const mx=Math.max(0,...out.map(p=>p.m));
+  const res=out.filter(p=>p.m>mx*.12).map(p=>({...p,s:p.m*Math.exp(-((Math.log(p.f/target)/.4)**2)/2)})).sort((a,b)=>b.s-a.s).slice(0,4);res.spec={lo,st,mag};return res}
+function onsets(x,sr){const h=Math.round(sr*.01),e=[];for(let i=0;i+h<=x.length;i+=h){let s=0;for(let j=i;j<i+h;j++)s+=x[j]*x[j];e.push(Math.sqrt(s/h))}
+  const top=[...e].sort((a,b)=>b-a)[Math.floor(e.length*.005)]||0,r=[];let last=-99;
+  for(let i=0;i<e.length;i++){let b=0,k=0;for(let j=Math.max(0,i-6);j<i-1;j++){b+=e[j];k++}b=k?b/k:0;
+    if(e[i]>top*.12&&e[i]>.002&&e[i]>b*2.2&&i-last>28){r.push(i*h);last=i}}return r}
+function hits(x,sr,lo,hi,target){const o=onsets(x,sr),L=o.map((s,i)=>{const a=s+Math.round(sr*.035),z=Math.min(x.length,a+Math.round(sr*.6),(o[i+1]??1e12)-Math.round(sr*.02));return peaksOf(x.subarray(a,z),sr,lo,hi,target)}).filter(p=>p.length);
+  if(L.length>2){const f=L.map(p=>p[0].f).sort((a,b)=>a-b),md=f[f.length>>1];for(const p of L)if(Math.abs(p[0].f/md-1)>.2){const i=p.findIndex(q=>Math.abs(q.f/md-1)<=.2);if(i>0)p.unshift(...p.splice(i,1))}}
+  return L}
+</script>
+<script id="model">
+const NN=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'],hz=m=>440*2**((m-69)/12),nm=m=>NN[((m%12)+12)%12]+(Math.floor(m/12)-1);
+const BASE={8:54,10:49,12:45,13:43,14:41,15:39,16:37,18:34},RNG={8:[50,59],10:[46,55],12:[42,51],13:[40,48],14:[38,46],15:[36,44],16:[34,42],18:[32,40]},KB={16:33,18:31,20:29,22:27,24:25,26:23};
+const SUS={max:['Máximo',1.75,1.75],alto:['Longo',1.5,1.85],med:['Médio',1.4,2],curto:['Curto',1.2,2.3]};
+const IV={4:'Terças maiores',5:'Quartas justas',7:'Quintas justas',post:'Acorde (4-3-5)'};
+const ST={classic:['Rock','Rock clássico',5,1,'alto',54,1,'Tons abertos e cantados, bumbo com nota. Pouco abafamento.'],
+hard:['Rock','Hard rock',5,-1,'alto',53,0,'Tons graves com corpo e sustain, caixa cheia.'],
+alt:['Rock','Alternativo e grunge',5,-2,'med',52,0,'Grave e seco, quase na zona de ruga da batedeira. Caixa gorda.'],
+punk:['Rock','Punk e hardcore',5,1,'med',57,0,'Ataque rápido e caixa alta para cortar guitarras densas.'],
+metal:['Rock','Metal',5,-2,'med',55,0,'Tons graves e curtos para viradas rápidas, bumbo com clique e pouca nota.'],
+prog:['Rock','Rock progressivo',4,2,'max',56,1,'Tons melódicos, com intervalos claros e ressonância longa.'],
+funkrock:['Rock','Funk rock',5,2,'alto',57,1,'Caixa alta e seca, ghost notes em primeiro plano, tons articulados.'],
+indie:['Rock','Indie e pop rock',5,-1,'curto',53,0,'Som controlado, estilo anos 70. Aceita toalha ou gel.'],
+stoner:['Rock','Stoner e doom',7,-3,'max',50,-1,'Muito grave e aberto, para andamentos lentos.'],
+pop:['Outros','Pop e R&B',5,-2,'curto',52,0,'Tudo curto e limpo, fácil de mixar.'],
+funk:['Outros','Funk e soul',5,2,'curto',58,1,'Caixa estalada, tons curtos e médios.'],
+blues:['Outros','Blues',5,2,'alto',54,2,'Aberto e quente, com dinâmica.'],
+fusion:['Outros','Fusion',5,4,'alto',58,2,'Tons altos e rápidos, caixa muito sensível.'],
+jazz:['Outros','Jazz',5,6,'max',57,7,'Peles altas e iguais, bumbo aberto tocando como um tom.'],
+mpb:['Outros','Samba e MPB',5,4,'alto',57,3,'Surdo com nota definida, caixa clara.'],
+reggae:['Outros','Reggae',5,4,'alto',58,-1,'Caixa alta, quase timbale, contra bumbo grave e seco.']};
+const SNT={50:[204,306],51:[216,324],52:[229,343],53:[240,359],54:[252,378],55:[266,398],56:[299,398],57:[318,400],58:[356,400]};
+function plan(S){const st=ST[S.style],iv=S.iv==='auto'?st[2]:(S.iv==='post'?'post':+S.iv),sus=SUS[S.sus==='auto'?st[4]:S.sus],T=S.toms.slice().sort((a,b)=>b.d-a.d),out={},want=T.map(t=>BASE[t.d]+st[3]+S.shift);
+  const off=[0];for(let i=1;i<T.length;i++)off.push(off[i-1]+(iv==='post'?[5,4,3][Math.min(i-1,2)]:iv));
+  let best=40,bc=1e9;for(let f=28;f<56;f++){let c=0;T.forEach((t,i)=>{const n=f+off[i],[a,b]=RNG[t.d];c+=(n-want[i])**2+12*Math.max(0,a-n,n-b)**2});if(c<bc){bc=c;best=f}}
+  const mk=(id,m,rb,rr,extra)=>{m+=S.adj[id]||0;const c=S.cal[id]||1,f=hz(m);out[id]={m,f,b:f*rb*c,r:f*rr*c,...extra}};
+  T.forEach((t,i)=>{mk(t.id,best+off[i],sus[1],sus[2],{});const m=out[t.id].m;out[t.id].warn=m<RNG[t.d][0]?'Grave demais para '+t.d+'": a pele pode perder nota.':m>RNG[t.d][1]?'Agudo demais para '+t.d+'": risco de som engasgado.':''});
+  const floor=T.length?out[T[0].id].m:38,kb=KB[S.kick.d]+st[6]+Math.round(S.shift/2);let km=kb,kc=99;for(let k=-1;k<=1;k++){const r=(((floor-kb-k)%12)+12)%12,c=Math.abs(k)+(r===0||r===7?0:r===5?.5:4);if(c<kc){kc=c;km=kb+k}}
+  mk('kick',km,1.48,2.22,{});
+  for(const s of S.snares){const m=Math.max(50,Math.min(58,st[5]+(S.hi?1:0)+(S.adj[s.id]||0))),c=S.cal[s.id]||1,[b,r]=SNT[m];out[s.id]={m,f:hz(m),b:b*c,r:Math.min(400,r*c)}}
+  return out}
+function seq(n,star){const a=[...Array(n).keys()];if(!star)return a;if(n%2)return a.map(i=>i*2%n);const h=n/2,r=[];const p=[];for(let i=0;i<h;i+=2)p.push(i);for(let i=1;i<h;i+=2)p.push(i);for(const i of p)r.push(i,i+h);return r}
+function turn(p){const a=Math.abs(p);return a<=1.5?'':a<=3?'bem pouco (1/16)':a<=5?'⅛ de volta':a<=9?'¼ de volta':'½ volta e meça de novo'}
+</script>
+<script>{
+const $=i=>document.getElementById(i),KEY='afinador-rockstar-2';
+const DEF=()=>({style:'classic',iv:'auto',sus:'auto',shift:0,hi:true,toms:[{id:'t1',d:12,l:6},{id:'t2',d:13,l:6},{id:'t3',d:16,l:8}],kick:{id:'kick',d:22,l:8},snares:[{id:'sp',name:'Pearl Chad Smith 14"',l:10},{id:'sa',name:'Tama Rockstar 14x5,5',l:8}],sn:'sp',adj:{},cal:{},read:{},star:false,auto:true,cur:'t1',side:'b',sel:0});
+let S=DEF(),P,hist=[],cand=[],ac,now=null,spec=null;
+const fmt=f=>f>=100?Math.round(f):f.toFixed(1).replace('.',','),act=()=>[...S.toms.slice().sort((a,b)=>a.d-b.d),S.snares.find(s=>s.id===S.sn),S.kick],cur=()=>act().find(d=>d.id===S.cur)||act()[0];
+const isS=d=>S.snares.includes(d),name=d=>d===S.kick?'Bumbo '+d.d+'"':isS(d)?'Caixa':(d.d>=14?'Surdo ':'Tom ')+d.d+'"';
+const R=id=>S.read[id]??={b:[],r:[],c:null},avg=a=>{const v=a.filter(Boolean);return v.length?v.reduce((x,y)=>x+y)/v.length:0},tgt=()=>S.side==='c'?P[cur().id].f:P[cur().id][S.side];
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}},snap=()=>{hist.push(JSON.stringify(S.read)+'|'+JSON.stringify(S.cal));if(hist.length>40)hist.shift()};
+const cls=p=>Math.abs(p)<=1.5?'ok':p<0?'low':'high',COL={ok:'#16794a',low:'#1667c9',high:'#b84a00'},pct=p=>(p>0?'+':'')+p.toFixed(1).replace('.',',')+'%';
+const say=t=>$('msg').textContent=t;
+function next(){const q=seq(cur().l,S.star);S.sel=q[(q.indexOf(S.sel)+1)%q.length]}
+function put(f,c){const d=cur(),r=R(d.id);if(S.side==='c')r.c=f;else r[S.side][S.sel]=f;cand=c||[];now=f;spec=c?.spec||null}
+const ang=c=>Math.sign(c)*Math.min(1,Math.abs(c)/700)**.65*80,pol=(a,R)=>{a=a*Math.PI/180;return[220+R*Math.sin(a),205-R*Math.cos(a)]},NB=57;
+function dial(){const t=tgt(),c0=1200*Math.log2(t/440)+6900,L=(a,r1,r2,s)=>{const[x,y]=pol(a,r1),[u,v]=pol(a,r2);return`<line x1="${x}" y1="${y}" x2="${u}" y2="${v}" ${s}/>`},arc=(a,b,R,s)=>{const[x,y]=pol(a,R),[u,v]=pol(b,R);return`<path d="M${x} ${y}A${R} ${R} 0 0 1 ${u} ${v}" fill="none" ${s}/>`};
+ let h=arc(-82,-ang(26),150,'stroke="#1667c9" stroke-width="7"')+arc(ang(26),82,150,'stroke="#b84a00" stroke-width="7"')+arc(-ang(26),ang(26),150,'stroke="#16a05c" stroke-width="20"');
+ for(let i=0;i<NB;i++)h+=L(-80+160*i/(NB-1),138,137,`class="sp" stroke="#a3122a" stroke-width="5" opacity=".38"`);
+ for(let m=Math.ceil((c0-680)/100);m*100<=c0+680;m++){const a=ang(m*100-c0);h+=L(a,146,160,'stroke="#23090f" stroke-width="2.5"');const[x,y]=pol(a,175);h+=`<text x="${x}" y="${y+6}" font-size="17" fill="#23090f">${nm(m)}</text>`}
+ h+=`<text x="220" y="20" font-size="17" fill="#0f6a3c">Alvo ${fmt(t)} Hz</text><g id="ndl"><path d="M217 205L219.2 62h1.6L223 205z" fill="#23090f"/></g><circle cx="220" cy="205" r="13" fill="#23090f"/><circle cx="220" cy="205" r="5" fill="#c9ccd0"/><text id="dn" x="220" y="256" font-size="42"></text><text id="ds" x="220" y="284" font-size="21" fill="#4c3a3f"></text>`;
+ $('dial').innerHTML=h;needle()}
+function needle(){const t=tgt(),g=$('ndl');if(!now){g.style.transform='rotate(-84deg)';$('dn').textContent='–';$('dn').setAttribute('fill','#6b5a5e');$('ds').textContent='Bata para medir';return}
+ const c=1200*Math.log2(now/t),k=Math.abs(c)<=26?'ok':c<0?'low':'high',m=Math.round(69+12*Math.log2(now/440));g.style.transform=`rotate(${ang(c)}deg)`;
+ $('dn').textContent=nm(m)+'  '+fmt(now)+' Hz';$('dn').setAttribute('fill',COL[k]);$('ds').textContent=k==='ok'?'No alvo':Math.abs(c)>=100?`${(Math.abs(c)/100).toFixed(1).replace('.',',')} semitons ${c<0?'abaixo: aperte':'acima: solte'}`:`${Math.round(Math.abs(c))} cents ${c<0?'abaixo: aperte':'acima: solte'}`;
+ const B=$('dial').querySelectorAll('.sp');if(!spec)return;const mx=Math.max(...spec.mag)||1;B.forEach((b,i)=>{const at=j=>{const a=-80+160*j/(NB-1);return t*2**(Math.sign(a)*(Math.abs(a)/80)**(1/.65)*700/1200)},lo=at(i-.5),hi=at(i+.5);let v=0;for(let j=Math.max(0,Math.floor((lo-spec.lo)/spec.st));j<=Math.ceil((hi-spec.lo)/spec.st)&&j<spec.mag.length;j++)v=Math.max(v,spec.mag[j]);const[x,y]=pol(-80+160*i/(NB-1),138-1-52*v/mx);b.setAttribute('x2',x);b.setAttribute('y2',y)})}
+const stored=()=>{const r=R(cur().id);now=(S.side==='c'?r.c:r[S.side][S.sel])||null;spec=null};
+function drum(){const d=cur(),r=R(d.id),t=tgt(),n=d.l,C=220;let h='<defs><radialGradient id="hd" cx=".38" cy=".3" r=".9"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#dcd8d5"/></radialGradient><linearGradient id="ch" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fafafa"/><stop offset=".45" stop-color="#8e9299"/><stop offset=".6" stop-color="#e6e8ea"/><stop offset="1" stop-color="#6b6f76"/></linearGradient></defs><circle cx="226" cy="230" r="180" fill="#0003"/><circle cx="220" cy="220" r="180" fill="url(#ch)"/><circle cx="220" cy="220" r="164" fill="#777b82"/><circle cx="220" cy="220" r="160" fill="url(#hd)"/>';
+ const big=S.side==='c'?r.c:avg(r[S.side]),p=big?(big/t-1)*100:0;
+ h+=`<g ${S.side==='c'?'role="button" tabindex="0" data-c="1" aria-label="Centro do tambor"':''}><circle cx="220" cy="220" r="${S.side==='c'?92:1}" fill="${S.side==='c'?'#ffe14d':'none'}"/><text x="220" y="196" font-size="22" fill="#6b5a5e">${big?(S.side==='c'?'Medido':'Média'):'Alvo'}</text><text x="220" y="243" font-size="58" fill="${big?COL[cls(p)]:'#23090f'}">${fmt(big||t)}</text><text x="220" y="270" font-size="22" fill="#4c3a3f">${big?pct(p)+' do alvo':'Hz'}</text></g>`;
+ if(S.side!=='c')for(let i=0;i<n;i++){const a=-Math.PI/2+2*Math.PI*i/n+(n%2?0:Math.PI/n),x=C+181*Math.cos(a),y=C+181*Math.sin(a),v=r[S.side][i],q=v?(v/t-1)*100:0,s=i===S.sel;
+  h+=`<g role="button" tabindex="0" data-i="${i}" aria-label="Parafuso ${i+1}${v?', '+fmt(v)+' Hz, '+pct(q):', sem leitura'}"><circle cx="${x}" cy="${y}" r="31" fill="${v?COL[cls(q)]:'#3a151d'}" stroke="${s?'#ffe14d':'#fff'}" stroke-width="${s?7:2.5}"/><text x="${x}" y="${y+8}" font-size="${v?24:26}" fill="#fff">${v?fmt(v):i+1}</text>${v?`<text x="${C+131*Math.cos(a)}" y="${C+131*Math.sin(a)+7}" font-size="20" fill="#4c3a3f">${i+1}${cls(q)==='ok'?' ✓':q<0?' ↑':' ↓'}</text>`:''}</g>`}
+ $('drum').innerHTML=h}
+function todo(){const d=cur(),r=R(d.id),t=tgt();let h='';
+ if(S.side==='c'){const B=avg(r.b),Q=avg(r.r);if(!r.c)h='<h3>Falta a nota do tambor</h3><p>Com as duas peles iguais, suspenda o tambor e bata uma vez no centro.</p>';else{const p=(r.c/t-1)*100,c=1200*Math.log2(r.c/t);
+  h=`<h3>${Math.abs(p)<=1.5?'Tambor na nota '+nm(P[d.id].m):'Nota '+(p<0?'abaixo':'acima')+' do alvo em '+Math.abs(Math.round(c))+' cents'}</h3>`;
+  if(Math.abs(p)>1.5)h+=B&&Q?`<p>Suas peles e casco respondem diferente da tabela. Calibre: o app recalcula os parafusos a partir do que este tambor fez.</p><div><button id="cal">Calibrar este tambor</button></div>`:`<p>Meça os parafusos das duas peles para o app saber quanto corrigir. Sem isso, ${p<0?'aperte':'solte'} ⅛ de volta em todos, nas duas peles.</p>`}}
+ else{const L=r[S.side],v=[...Array(d.l).keys()].filter(i=>L[i]);if(!v.length)h=`<h3>O que girar aparece aqui</h3><p>Alvo de cada parafuso: <b>${fmt(t)} Hz</b>. Meça os ${d.l} parafusos desta pele.</p>`;
+  else{const a=avg(L),x=v.map(i=>L[i]),sp=(Math.max(...x)-Math.min(...x))/a*100,bad=seq(d.l,true).filter(i=>L[i]&&cls((L[i]/t-1)*100)!=='ok'),allSame=bad.length===d.l&&(bad.every(i=>L[i]<t)||bad.every(i=>L[i]>t));
+   h=`<h3>${!bad.length&&v.length===d.l?'Pele pronta':bad.length?'O que girar, nesta ordem':'Até aqui, no alvo'}</h3><p>Diferença entre parafusos: <b class="${sp<=3?'ok':'high'}">${sp.toFixed(1).replace('.',',')}%</b>${sp<=3?', pele parelha':', pele desigual'}. ${v.length<d.l?'Faltam '+(d.l-v.length)+'.':''} ${allSame?'Todos estão do mesmo lado: faça a volta inteira em estrela, sem corrigir um só.':''}</p>`;
+   if(bad.length)h+='<ol>'+bad.map(i=>{const q=(L[i]/t-1)*100;return`<li><b>Nº ${i+1}</b><span class="${cls(q)}">${q<0?'Aperte':'Solte'} ${turn(q)}</span><span>${pct(q)}</span></li>`}).join('')+'</ol>';
+   else if(v.length===d.l)h+=`<div><button id="go">${S.side==='b'?'Ir para a resposta':'Medir a nota do tambor'}</button></div>`}}
+ $('todo').innerHTML=h;const c=$('cal');if(c)c.onclick=()=>{snap();const k=(S.cal[d.id]||1)*Math.sqrt(avg(r.b)*avg(r.r)/(P[d.id].b*P[d.id].r))*P[d.id].f/r.c;S.cal[d.id]=Math.max(.7,Math.min(1.4,k));r.c=null;S.side='b';stored();say('Alvos recalculados. Compare os parafusos de novo.');draw()};
+ const g=$('go');if(g)g.onclick=()=>{S.side=S.side==='b'?'r':'c';S.sel=0;cand=[];stored();draw()}}
+function draw(){P=plan(S);if(!act().some(d=>d.id===S.cur))S.cur=act()[0].id;const d=cur();if(S.sel>=d.l)S.sel=0;
+ $('kit').innerHTML=act().map(x=>{const r=R(x.id),t=P[x.id],ok=s=>r[s].filter(Boolean).length>=x.l&&r[s].slice(0,x.l).every(v=>Math.abs(v/t[s]-1)<=.015);return`<button data-d="${x.id}" aria-pressed="${x===d}"><span>${name(x)}</span><span class="n">${nm(t.m)}</span><span>${(ok('b')?1:0)+(ok('r')?1:0)+(r.c&&Math.abs(r.c/t.f-1)<=.015?1:0)}/3</span></button>`}).join('');
+ $('seg').innerHTML=[['b','Batedeira'],['r','Resposta'],['c','Nota do tambor']].map(([k,t])=>`<button data-s="${k}" aria-pressed="${S.side===k}">${t}</button>`).join('');
+ $('how').textContent=S.side==='c'?`Uma batida no centro, com o tambor suspenso. Alvo: ${nm(P[d.id].m)}, ${fmt(tgt())} Hz.`:`Bata perto de cada parafuso ${S.star?'em estrela':'em sentido horário'}, começando no nº ${S.sel+1}: ${seq(d.l,S.star).map(i=>i+1).join(' · ')}.`;
+ $('peaks').innerHTML=cand.length>1?'<span>Leitura estranha? Outros picos:</span>'+cand.slice(0,4).map(c=>`<button data-f="${c.f}">${fmt(c.f)} Hz</button>`).join(''):'';
+ $('order').textContent='Ordem: '+(S.star?'estrela':'horária');$('auto').textContent='Avançar sozinho: '+(S.auto?'sim':'não');$('auto').hidden=$('live').hidden;$('clear').textContent=S.side==='c'?'Limpar nota':'Limpar pele';
+ dial();drum();todo();notes();save()}
+function notes(){const st=ST[S.style];$('desc').textContent=st[1]+': '+st[7];
+ $('list').innerHTML=act().map(x=>{const t=P[x.id];return`<div class="dr"><div><b>${name(x)}</b>${isS(x)?`<div class="mut">${x.name}</div>`:''}</div><div class="step"><button data-a="${x.id}" data-v="-1" aria-label="${name(x)}: meio tom abaixo">−</button><span class="n">${nm(t.m)}</span><button data-a="${x.id}" data-v="1" aria-label="${name(x)}: meio tom acima">+</button></div><div class="lug">${[['f','Tambor'],['b','Batedeira'],['r','Resposta']].map(([k,n])=>`<button data-h="${x.id},${k}" aria-label="Ouvir ${n}, ${name(x)}">${n} <b>${fmt(t[k])}</b></button>`).join('')}${t.warn?`<span class="warn high" style="white-space:normal">${t.warn}</span>`:''}${S.cal[x.id]?`<button data-u="${x.id}">Calibrado. Desfazer</button>`:''}</div></div>`}).join('');
+ const T=S.toms.slice().sort((a,b)=>a.d-b.d),IN=['uníssono','semitom','2ª maior','3ª menor','3ª maior','4ª justa','trítono','5ª justa','6ª menor','6ª maior','7ª menor','7ª maior'],gap=(a,b)=>{const g=Math.abs(P[a].m-P[b].m);return g&&g%12===0?'oitava':IN[g%12]};
+ $('combo').textContent='Combinação: '+T.slice(1).map((t,i)=>`${T[i].d}" para ${t.d}", ${gap(T[i].id,t.id)}`).concat(T.length?[`surdo para bumbo, ${gap(T.at(-1).id,'kick')}`]:[]).join('; ')+'.'}
+const opts=(a,v)=>a.map(([k,t])=>`<option value="${k}"${String(k)===String(v)?' selected':''}>${t}</option>`).join('');
+function config(){const g=k=>`<optgroup label="${k==='Outros'?'Outros estilos':k}">`+opts(Object.entries(ST).filter(e=>e[1][0]===k).map(e=>[e[0],e[1][1]]),S.style)+'</optgroup>';$('style').innerHTML=g('Rock')+g('Outros');
+ $('iv').innerHTML=opts([['auto','Do estilo'],...Object.entries(IV)],S.iv);$('sus').innerHTML=opts([['auto','Do estilo'],...Object.entries(SUS).map(e=>[e[0],e[1][0]])],S.sus);$('shift').innerHTML=opts([-3,-2,-1,0,1,2,3].map(n=>[n,n?(n>0?'+':'−')+Math.abs(n)+(Math.abs(n)>1?' semitons':' semitom'):'Padrão']),S.shift);$('hi').checked=S.hi;
+ const lg=(d,k)=>`<label class="f">Parafusos<select id="l-${d.id}" data-l="${d.id}">${opts([4,5,6,8,10,12].map(n=>[n,n]),d.l)}</select></label>`;
+ $('sizes').innerHTML=S.toms.map((d,i)=>`<div class="cr"><b>Tom ${i+1}</b><label class="f">Medida<select id="d-${d.id}" data-z="${d.id}">${opts(Object.keys(BASE).map(n=>[n,n+'"']),d.d)}</select></label>${lg(d)}<button data-x="${d.id}" aria-label="Remover tom ${i+1}">×</button></div>`).join('')+`<div class="cr"><b>Bumbo</b><label class="f">Medida<select id="d-kick" data-z="kick">${opts(Object.keys(KB).map(n=>[n,n+'"']),S.kick.d)}</select></label>${lg(S.kick)}</div>`+S.snares.map(s=>`<div class="cr"><b>${s.name}</b><button data-n="${s.id}" aria-pressed="${s.id===S.sn}" aria-label="Usar ${s.name}">${s.id===S.sn?'Em uso':'Usar'}</button>${lg(s)}</div>`).join('');
+ $('pre').innerHTML=[[10,12,14,22],[10,12,16,22],[12,13,16,22],[12,14,16,22],[12,16,22]].map(a=>`<button data-p="${a}">${a.slice(0,-1).join(', ')} e bumbo ${a.at(-1)}</button>`).join('')}
+const byId=i=>[...S.toms,S.kick,...S.snares].find(d=>d.id===i),wipe=i=>{delete S.read[i];delete S.cal[i]};
+document.addEventListener('click',e=>{const b=e.target.closest('button,[data-i],[data-c]');if(!b)return;const D=b.dataset,nav=D.d||D.s||D.i!=null||D.n||D.x||D.p;
+ if(D.d){S.cur=D.d;S.sel=0;S.side='b';cand=[];say('')}else if(D.s){S.side=D.s;S.sel=0;cand=[]}else if(D.i!=null){S.sel=+D.i;cand=[]}
+ else if(D.f){snap();const c=cand,s=S.sel;if(lastSel!=null)S.sel=lastSel;put(+D.f,c);S.sel=s}
+ else if(D.a){S.adj[D.a]=(S.adj[D.a]||0)+ +D.v;if(S.snares.some(s=>s.id===D.a)){const m=P[D.a].m;if(m+ +D.v>58||m+ +D.v<50)S.adj[D.a]-=+D.v}}
+ else if(D.u)delete S.cal[D.u];else if(D.n){S.sn=D.n;S.cur=D.n;S.sel=0;config()}
+ else if(D.x){S.toms=S.toms.filter(t=>t.id!==D.x);wipe(D.x);config()}
+ else if(D.p){const a=D.p.split(',').map(Number);S.kick.d=a.pop();S.toms.forEach(t=>wipe(t.id));wipe('kick');S.toms=a.map((d,i)=>({id:'t'+(i+1),d,l:d>=16?8:6}));S.adj={};config()}
+ else if(D.h){const[i,k]=D.h.split(',');return hear(byId(i),k)}
+ else return;if(nav)stored();draw()});
+$('drum').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){const g=e.target.closest('[data-i]');if(g){e.preventDefault();S.sel=+g.dataset.i;draw();$('drum').querySelector(`[data-i="${S.sel}"]`).focus()}}});
+$('style').onchange=e=>{S.style=e.target.value;S.adj={};S.iv=S.sus='auto';config();draw()};$('iv').onchange=e=>{S.iv=e.target.value;draw()};$('sus').onchange=e=>{S.sus=e.target.value;draw()};$('shift').onchange=e=>{S.shift=+e.target.value;draw()};$('hi').onchange=e=>{S.hi=e.target.checked;draw()};
+$('sizes').addEventListener('change',e=>{const D=e.target.dataset,i=D.z||D.l;if(!i)return;const d=byId(i);if(D.z)d.d=+e.target.value;else d.l=+e.target.value;wipe(i);draw()});
+$('addt').onclick=()=>{if(S.toms.length>5)return;S.toms.push({id:'t'+Date.now(),d:14,l:6});config();draw()};$('reset').onclick=()=>{S=DEF();hist=[];config();draw()};
+$('order').onclick=()=>{S.star=!S.star;S.sel=0;draw()};$('auto').onclick=()=>{S.auto=!S.auto;draw()};
+$('undo').onclick=()=>{const h=hist.pop();if(!h)return say('Nada para desfazer.');const[a,b]=h.split('|');S.read=JSON.parse(a);S.cal=JSON.parse(b);cand=[];stored();draw()};
+$('clear').onclick=()=>{snap();const r=R(cur().id);if(S.side==='c')r.c=null;else r[S.side]=[];S.sel=0;cand=[];stored();draw()};
+let lastSel=null;
+$('setman').onclick=()=>{const v=parseFloat($('man').value.replace(',','.'));if(!(v>=20&&v<=600))return say('Digite um valor entre 20 e 600 Hz.');snap();lastSel=S.sel;put(v);if(S.side!=='c')next();$('man').value='';say('');draw()};
+$('man').onkeydown=e=>{if(e.key==='Enter')$('setman').click()};
+const ctx=()=>(ac??=new(window.AudioContext||window.webkitAudioContext)());
+let quiet=0,loop=null;
+function voice(f,drumlike,snare,at=0,len=1.1){const a=ctx(),t=a.currentTime+at+.03,g=a.createGain();g.connect(a.destination);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.5,t+.008);g.gain.exponentialRampToValueAtTime(.001,t+len);
+ const H=f<130?[[1,1],[2,.55],[3,.35],[4,.2]]:[[1,1],[2,.12]];for(const[k,v]of H){const o=a.createOscillator(),q=a.createGain();q.gain.value=v*.6;o.frequency.value=f*k;o.connect(q).connect(g);o.start(t);o.stop(t+len+.05)}
+ if(drumlike){const b=a.createBuffer(1,a.sampleRate*.25,a.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.exp(-i/a.sampleRate*(snare?18:130));const n=a.createBufferSource(),q=a.createGain(),w=a.createBiquadFilter();w.type='highpass';w.frequency.value=snare?1500:400;q.gain.value=snare?.35:.2;n.buffer=b;n.connect(w).connect(q).connect(a.destination);n.start(t)}
+ quiet=Math.max(quiet,t+len+.12)}
+const wake=async()=>{try{if(!live&&navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}await ctx().resume()};
+async function hear(d,k){await wake();voice(P[d.id][k],k==='f',k==='f'&&isS(d))}
+const target=()=>hear(cur(),S.side==='c'?'f':S.side),endLoop=()=>{clearInterval(loop);loop=null;$('loop').textContent='Repetir alvo';$('loop').setAttribute('aria-pressed','false')};
+$('tone').onclick=target;$('loop').onclick=()=>{if(loop)return endLoop();target();loop=setInterval(()=>{if(!(live&&live.busy))target()},2900);$('loop').textContent='Parar repetição';$('loop').setAttribute('aria-pressed','true')};
+$('kitplay').onclick=async()=>{await wake();act().forEach((d,i)=>voice(P[d.id].f,true,isS(d),i*.6,1))};
+const lim=()=>{const t=tgt();let lo=S.side==='c'?.6:.72,hi=S.side==='c'?1.6:1.55;const a=S.side!=='c'&&avg(R(cur().id)[S.side]);return a&&live?[Math.min(a*.8,t*.85),Math.max(a*1.25,t*1.15),a]:[t*lo,t*hi,t]};
+async function load(f){if(!f)return;say('Analisando…');try{const a=ctx(),b=await a.decodeAudioData(await f.arrayBuffer()),x=new Float32Array(b.length);for(let c=0;c<b.numberOfChannels;c++){const y=b.getChannelData(c);for(let i=0;i<x.length;i++)x[i]+=y[i]/b.numberOfChannels}
+  await new Promise(r=>setTimeout(r,30));const H=hits(x,b.sampleRate,...lim()),d=cur();if(!H.length)return say('Não achei batidas. Grave mais perto do tambor, com 1 segundo entre elas.');snap();
+  if(S.side==='c'){put(H[0][0].f,H[0]);say('Nota do tambor medida.')}else{const n=Math.min(H.length,d.l);for(let i=0;i<n;i++){lastSel=S.sel;put(H[i][0].f,i===n-1?H[i]:[]);next()}say(H.length===d.l?`${d.l} batidas, ${d.l} parafusos medidos.`:H.length<d.l?`Achei ${H.length} batidas e o tambor tem ${d.l} parafusos. Continue do nº ${S.sel+1}, ou limpe a pele se uma batida do meio falhou.`:`Achei ${H.length} batidas para ${d.l} parafusos e usei as ${d.l} primeiras. Confira se não houve batida extra.`)}draw()}
+ catch(e){say('Não consegui ler o áudio deste arquivo. Grave no app Gravador (m4a) e use "Escolher áudio ou vídeo".')}}
+for(const i of['rec','file'])$(i).onchange=e=>{load(e.target.files[0]);e.target.value=''};
+let live=null;
+async function start(id){stop();try{try{if(navigator.audioSession)navigator.audioSession.type='play-and-record'}catch(e){}const s=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false,...(id?{deviceId:{exact:id}}:{})}}),a=ctx();await a.resume();const src=a.createMediaStreamSource(s),p=a.createScriptProcessor(1024,2,1);let buf=null,fl=.003,n=0,tick=0;const bar=$('lvl').firstElementChild;$('lvl').hidden=false;
+  live={s,src,p};p.onaudioprocess=e=>{const l=e.inputBuffer.getChannelData(0),r=e.inputBuffer.getChannelData(1),x=new Float32Array(l.length);let q=0;for(let i=0;i<x.length;i++){x[i]=l[i]+r[i];q+=x[i]*x[i]}q=Math.sqrt(q/x.length);if(tick++%2===0)bar.style.width=Math.max(0,Math.min(100,(20*Math.log10(q+1e-6)+60)*1.8))+'%';if(a.currentTime<quiet){buf=null;live.busy=false;return}
+   if(buf){buf.push(x);n+=x.length;const end=n>a.sampleRate*.66;if(end||(n>a.sampleRate*.15&&tick%3===0)){const y=new Float32Array(n);let o=0;for(const z of buf){y.set(z,o);o+=z.length}if(!end){const k=peaksOf(y.subarray(Math.round(a.sampleRate*.035)),a.sampleRate,...lim());if(k.length){now=k[0].f;spec=k.spec;needle()}return}buf=null;live.busy=false;fl=Math.max(fl,q);const k=peaksOf(y.subarray(Math.round(a.sampleRate*.045)),a.sampleRate,...lim());if(k.length){snap();lastSel=S.sel;put(k[0].f,k);say((S.side==='c'?'Centro':'Parafuso '+(S.sel+1))+': '+fmt(k[0].f)+' Hz');if(S.side!=='c'&&S.auto)next();draw()}}}
+   else if(q>Math.max(.012,fl*5)){buf=[x];n=x.length;live.busy=true}else fl=fl*.95+q*.05};
+  src.connect(p);p.connect(a.destination);$('live').textContent='Desligar microfone';try{live.lock=await navigator.wakeLock?.request('screen')}catch(e){}say('Ouvindo. Bata no ponto marcado em amarelo.');
+  const D=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='audioinput');$('dev').innerHTML=D.map((d,i)=>{const o=new Option(d.label||'Entrada '+(i+1),d.deviceId);if(d.deviceId===s.getAudioTracks()[0].getSettings().deviceId)o.setAttribute('selected','');return o.outerHTML}).join('');$('devrow').hidden=D.length<2}
+ catch(e){live=null;say(''+(e.name==='NotAllowedError'?'O microfone está bloqueado para este site. No iPhone: toque no ícone à esquerda do endereço, Ajustes do Site, Microfone, Permitir. No Chrome: ícone ao lado do endereço.':'Nenhum microfone respondeu. Confira a entrada de áudio.')+'')}}
+function stop(){if(!live)return;live.p.onaudioprocess=null;live.p.disconnect();live.src.disconnect();live.s.getTracks().forEach(t=>t.stop());live.lock?.release?.();live=null;$('lvl').hidden=true;$('live').textContent='Ligar microfone'}
+document.addEventListener('visibilitychange',()=>{if(document.hidden){stop();endLoop()}});
+$('live').onclick=()=>{if(live){stop();say('')}else start()};$('dev').onchange=e=>start(e.target.value);
+let framed=true;try{framed=self!==top}catch(e){}if(!framed&&navigator.mediaDevices?.getUserMedia){$('live').hidden=false;$('recl').hidden=true}else $('frame').hidden=false;
+const boot=d=>{try{const s=d&&d.S||JSON.parse(localStorage.getItem(KEY)||'null');if(s&&s.toms)S={...DEF(),...s}}catch(e){}config();stored();draw()};
+const h=window.claude?.hot;h?.snapshot?.(()=>({S}));if(h?.ready)h.ready(boot);else boot(h?.data);
+}</script><script>if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})</script></body></html>
